@@ -29,7 +29,7 @@ export TMPDIR=/tmp
 # ==============================================================================
 REGION="us-central1"
 REPO_NAME="travel-agent-repo"
-SERVICE_NAME="travel-agent-demo"
+SERVICE_NAME="interview-coach"
 JAR_SOURCE="target/demo-0.0.1-SNAPSHOT.jar"
 CONFIG_FILE="$HOME/.travel_agent_demo_deploy.json"
 
@@ -868,7 +868,7 @@ if [ "$NEED_RUN_DEPLOY" = true ]; then
         --memory=1Gi \
         --cpu=1 \
         --min-instances=0 \
-        --max-instances=5 \
+        --max-instances=1 \
         --timeout=300"
     run_step "Deploy Service to Cloud Run" "$DEPLOY_CMD"
     LAST_ENV_HASH="$CURRENT_ENV_HASH"

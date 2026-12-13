@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==============================================================================
-# Personal Travel Agent - Local API Setup & Google Cloud Run Deployment Script
+# AI Interview Coach - Local API Setup & Google Cloud Run Deployment Script
 # ==============================================================================
 # What this script does:
 #   1. Prompts you to pick a Google Cloud Project from a numbered list [1-N].
@@ -77,7 +77,7 @@ trap cleanup_temp_files EXIT
 # Prints usage instructions when `--help` / `-h` is passed
 show_help() {
     echo "================================================================="
-    echo "🤖 Personal Travel Agent - Cloud Run Build & Deploy Script"
+    echo "🤖 AI Interview Coach - Cloud Run Build & Deploy Script"
     echo "================================================================="
     echo "Usage: ./run.sh [OPTIONS]"
     echo ""
@@ -226,7 +226,7 @@ if [ "$DELETE_PROJECT" = true ] && [ "$USED_PROJECT_FLAG" = true ]; then
 fi
 
 echo "=================================================="
-echo "🤖 Personal Travel Agent - Cloud Run Deployer"
+echo "🤖 AI Interview Coach - Cloud Run Deployer"
 echo "=================================================="
 echo "Execution Plan:"
 if [ "$DELETE_PROJECT" = true ]; then

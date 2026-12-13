@@ -19,8 +19,6 @@ This is a full-stack Java 21 Spring Boot application built with **Spring Securit
   * Generates **exactly 5** tailored interview questions using the Vertex AI Gemini `ChatModel`.
   * Accepts text answers for all 5 questions, evaluates them with AI coaching feedback and a **Practice Score (for practice only)**, and saves the completed `InterviewSession` (role, type, 5 questions, 5 answers, per-question feedback, overall feedback, practice score, timestamp) under the authenticated user in Cloud Datastore.
   * Displays the user's own past interview sessions and full session details (strictly scoped by ownership).
-* **Protected Travel Planner (`/travel.html` $\rightarrow$ `/ai/plan`, `/ai/chat`):**
-  * Preserved behind authentication and CSRF protection as a secondary page linked from the navigation bar.
 
 ---
 
@@ -76,7 +74,7 @@ To also run the SpotBugs static analysis check:
    * Enter your text answers for all 5 questions and click **Submit Answers & Save Coaching Session**.
    * Review your **Practice Score (for practice only)**, overall coaching summary, and question-by-question feedback.
    * Click **View Details** on any session in **Past Sessions** to reload saved questions, answers, feedback, score, and timestamp from Cloud Datastore.
-6. Optionally open **Travel Planner** (`/travel.html`) to test the protected travel assistant, and click **Logout** in the header when finished.
+6. Click **Logout** in the header when finished.
 
 ---
 

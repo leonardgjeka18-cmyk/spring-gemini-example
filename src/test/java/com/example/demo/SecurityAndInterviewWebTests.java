@@ -49,7 +49,7 @@ import com.example.demo.security.SecurityConfig;
 		AuthController.class,
 		ProfileController.class,
 		InterviewController.class,
-		AiController.class,
+
 		PageController.class
 })
 @Import({
@@ -92,9 +92,6 @@ class SecurityAndInterviewWebTests {
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrl("/login.html"));
 
-		mockMvc.perform(get("/travel.html"))
-				.andExpect(status().is3xxRedirection())
-				.andExpect(redirectedUrl("/login.html"));
 
 		mockMvc.perform(get("/user.html"))
 				.andExpect(status().is3xxRedirection())
@@ -117,13 +114,6 @@ class SecurityAndInterviewWebTests {
 						"""))
 				.andExpect(status().isUnauthorized());
 
-		mockMvc.perform(post("/ai/plan")
-				.with(csrf())
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("""
-						{ "destination": "Chicago" }
-						"""))
-				.andExpect(status().isUnauthorized());
 	}
 
 	@Test

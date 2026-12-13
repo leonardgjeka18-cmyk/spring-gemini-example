@@ -137,7 +137,7 @@ class SecurityAndInterviewWebTests {
 		mockMvc.perform(post("/api/auth/register")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
-						{ "username": "sample_candidate", "password": "TestPassword123!" }
+						{ "username": "sample_candidate", "password": "TestPassword123!", "firstName": "Sample", "lastName": "Candidate", "email": "sample@example.com" }
 						"""))
 				.andExpect(status().isForbidden());
 
@@ -152,14 +152,17 @@ class SecurityAndInterviewWebTests {
 				.with(csrf())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
-						{ "username": "  Sample_Candidate ", "password": "TestPassword123!" }
+						{ "username": "  Sample_Candidate ", "password": "TestPassword123!", "firstName": "Sample", "lastName": "Candidate", "email": "sample@example.com" }
 						"""))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.username").value("sample_candidate"));
 
 		ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
 		verify(userRepository).save(userCaptor.capture());
-		String storedHash = userCaptor.getValue().getPasswordHash();
+		assertThat(userCaptor.getValue().getFirstName()).isEqualTo("Sample");
+                assertThat(userCaptor.getValue().getLastName()).isEqualTo("Candidate");
+                assertThat(userCaptor.getValue().getEmail()).isEqualTo("sample@example.com");
+                String storedHash = userCaptor.getValue().getPasswordHash();
 		assertThat(storedHash).isNotBlank();
 		assertThat(storedHash).isNotEqualTo("TestPassword123!");
 		assertThat(passwordEncoder.matches("TestPassword123!", storedHash)).isTrue();
@@ -169,7 +172,7 @@ class SecurityAndInterviewWebTests {
 				.with(csrf())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
-						{ "username": "sample_candidate", "password": "TestPassword123!" }
+						{ "username": "sample_candidate", "password": "TestPassword123!", "firstName": "Sample", "lastName": "Candidate", "email": "sample@example.com" }
 						"""))
 				.andExpect(status().isConflict());
 	}

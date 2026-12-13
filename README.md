@@ -9,7 +9,7 @@ This is a full-stack Java 21 Spring Boot application built with **Spring Securit
 ## Features
 
 * **Authentication & Registration (`/register.html`, `/login.html`, `POST /logout`):**
-  * Username and password registration with server-side validation and **BCrypt** password hashing (`User` entity in Cloud Datastore).
+  * Registration with first name, last name, email, username and password, with server-side validation and **BCrypt** password hashing (`User` entity in Cloud Datastore).
   * Stateful HTTP session authentication with **Spring Security**, **CSRF** protection (`XSRF-TOKEN` cookie + `X-XSRF-TOKEN` / `_csrf`), and automatic redirects to `/login.html` for unauthenticated HTML page requests (`401 Unauthorized` for API endpoints).
 * **Self-Service User Profile (`/profile.html` $\rightarrow$ `/api/profile`):**
   * View and edit the authenticated user's **First Name**, **Last Name**, and **Email** in Cloud Datastore.

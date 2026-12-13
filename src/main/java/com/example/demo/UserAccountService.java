@@ -50,9 +50,9 @@ public class UserAccountService {
 		User user = new User();
 		user.setUsername(normalizedUsername);
 		user.setPasswordHash(passwordEncoder.encode(request.password()));
-		user.setFirstName("");
-		user.setLastName("");
-		user.setEmail("");
+		user.setFirstName(request.firstName().trim());
+		user.setLastName(request.lastName().trim());
+		user.setEmail(request.email().trim().toLowerCase(Locale.ROOT));
 		user.setCreatedAt(now);
 		user.setUpdatedAt(now);
 

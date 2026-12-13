@@ -16,6 +16,9 @@ import com.example.demo.dto.TravelPlanRequest;
 
 import jakarta.validation.Valid;
 
+/**
+ * Protected Travel Planner AI endpoints (requires authenticated session).
+ */
 @RestController
 @RequestMapping("/ai")
 public class AiController {
@@ -49,7 +52,7 @@ public class AiController {
 	}
 
 	/**
-	 * Legacy endpoint retained for backward compatibility.
+	 * Legacy endpoint retained for backward compatibility under authentication.
 	 */
 	@PostMapping("/generate")
 	public String generate(@RequestBody List<String> chatRequest) {
@@ -58,10 +61,5 @@ public class AiController {
 		}
 		String userMessage = String.join("\n", chatRequest);
 		return backendService.getAiResponse(userMessage);
-	}
-
-	@PostMapping("/user")
-	public User createUser(@RequestBody User user) {
-		return backendService.saveUser(user);
 	}
 }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Spring constructor-injected controllers hold Spring-managed singleton services, not mutable client state. -->
+    <Match>
+        <Class name="~com\.example\.demo\..*Controller"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>

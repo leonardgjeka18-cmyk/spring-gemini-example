@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - AI Interview Coach</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-6 flex-wrap">
+                <a href="/interview.html" class="text-lg font-bold text-indigo-700">AI Interview Coach</a>
+                <nav class="flex items-center gap-4 text-sm font-medium" aria-label="Main navigation">
+                    <a href="/interview.html" class="text-slate-600 hover:text-indigo-700">Interview Practice</a>
+                    <a href="/profile.html" class="text-indigo-700 font-semibold border-b-2 border-indigo-600 pb-0.5">Profile</a>
+                    <a href="/travel.html" class="text-slate-600 hover:text-indigo-700">Travel Planner</a>
+                </nav>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="navUserBadge" class="text-sm text-slate-600 font-medium"></span>
+                <form id="logoutForm" action="/logout" method="POST">
+                    <input type="hidden" name="_csrf" value="">
+                    <button type="submit" class="px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4 py-8">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">Your Profile</h1>
+                    <p class="text-sm text-slate-600 mt-1">Manage your personal details saved for your account.</p>
+                </div>
+                <button
+                    type="button"
+                    id="toggleEditBtn"
+                    class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition"
+                >
+                    Edit Profile
+                </button>
+            </div>
+
+            <div id="profileStatus" class="hidden mb-5 px-4 py-3 rounded-lg text-sm border" role="status" aria-live="polite"></div>
+
+            <div class="mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div>
+                    <span class="block text-xs font-semibold uppercase tracking-wide text-slate-500">Account Username</span>
+                    <span id="accountUsername" class="font-semibold text-slate-900">-</span>
+                </div>
+                <div>
+                    <span class="block text-xs font-semibold uppercase tracking-wide text-slate-500">Last Updated</span>
+                    <span id="profileUpdatedAt" class="text-slate-700">Not updated yet</span>
+                </div>
+            </div>
+
+            <form id="profileForm" class="space-y-4" novalidate>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="firstName" class="block text-sm font-semibold text-slate-700 mb-1">First Name</label>
+                        <input
+                            type="text"
+                            id="firstName"
+                            name="firstName"
+                            required
+                            maxlength="100"
+                            disabled
+                            placeholder="First name"
+                            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-100 disabled:text-slate-700 focus:ring-indigo-500 focus:border-indigo-500"
+                        />
+                    </div>
+                    <div>
+                        <label for="lastName" class="block text-sm font-semibold text-slate-700 mb-1">Last Name</label>
+                        <input
+                            type="text"
+                            id="lastName"
+                            name="lastName"
+                            required
+                            maxlength="100"
+                            disabled
+                            placeholder="Last name"
+                            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-100 disabled:text-slate-700 focus:ring-indigo-500 focus:border-indigo-500"
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <label for="email" class="block text-sm font-semibold text-slate-700 mb-1">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        maxlength="254"
+                        disabled
+                        placeholder="you@example.com"
+                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg bg-slate-100 disabled:text-slate-700 focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                </div>
+
+                <div id="editActions" class="hidden pt-2 flex flex-wrap gap-3">
+                    <button
+                        type="submit"
+                        id="saveProfileBtn"
+                        class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition"
+                    >
+                        Save Profile
+                    </button>
+                    <button
+                        type="button"
+                        id="cancelEditBtn"
+                        class="px-5 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition"
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script type="module">
+        import { apiFetch, extractErrorMessage, initAuthenticatedNav } from '/js/common.js';
+
+        const statusEl = document.getElementById('profileStatus');
+        const accountUsernameEl = document.getElementById('accountUsername');
+        const updatedAtEl = document.getElementById('profileUpdatedAt');
+        const firstNameInput = document.getElementById('firstName');
+        const lastNameInput = document.getElementById('lastName');
+        const emailInput = document.getElementById('email');
+        const toggleEditBtn = document.getElementById('toggleEditBtn');
+        const editActions = document.getElementById('editActions');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const profileForm = document.getElementById('profileForm');
+
+        let loadedProfile = null;
+
+        function showStatus(message, type) {
+            if (!message) {
+                statusEl.classList.add('hidden');
+                statusEl.textContent = '';
+                return;
+            }
+            statusEl.textContent = message;
+            statusEl.className = type === 'error'
+                ? 'mb-5 px-4 py-3 rounded-lg text-sm border bg-red-50 border-red-300 text-red-800'
+                : 'mb-5 px-4 py-3 rounded-lg text-sm border bg-emerald-50 border-emerald-300 text-emerald-800';
+        }
+
+        function setEditMode(editing) {
+            [firstNameInput, lastNameInput, emailInput].forEach((input) => {
+                input.disabled = !editing;
+                input.classList.toggle('bg-slate-100', !editing);
+                input.classList.toggle('bg-white', editing);
+            });
+            editActions.classList.toggle('hidden', !editing);
+            toggleEditBtn.classList.toggle('hidden', editing);
+            if (editing) {
+                firstNameInput.focus();
+            }
+        }
+
+        function populateForm(profile) {
+            loadedProfile = profile;
+            accountUsernameEl.textContent = profile.username ? `@${profile.username}` : '-';
+            firstNameInput.value = profile.firstName || '';
+            lastNameInput.value = profile.lastName || '';
+            emailInput.value = profile.email || '';
+            updatedAtEl.textContent = profile.updatedAt
+                ? new Date(profile.updatedAt).toLocaleString()
+                : 'Not updated yet';
+
+            const isProfileIncomplete = !profile.firstName || !profile.lastName || !profile.email;
+            setEditMode(isProfileIncomplete);
+        }
+
+        async function loadProfile() {
+            try {
+                const response = await apiFetch('/api/profile');
+                if (!response.ok) {
+                    throw new Error(await extractErrorMessage(response));
+                }
+                const profile = await response.json();
+                populateForm(profile);
+            } catch (err) {
+                showStatus(`Failed to load profile: ${err.message}`, 'error');
+            }
+        }
+
+        toggleEditBtn.addEventListener('click', () => {
+            showStatus(null);
+            setEditMode(true);
+        });
+
+        cancelEditBtn.addEventListener('click', () => {
+            showStatus(null);
+            if (loadedProfile) {
+                populateForm(loadedProfile);
+            }
+            setEditMode(false);
+        });
+
+        profileForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            showStatus(null);
+
+            const payload = {
+                firstName: firstNameInput.value.trim(),
+                lastName: lastNameInput.value.trim(),
+                email: emailInput.value.trim()
+            };
+
+            if (!payload.firstName || !payload.lastName || !payload.email) {
+                showStatus('First name, last name, and email are all required.', 'error');
+                return;
+            }
+
+            saveProfileBtn.disabled = true;
+            saveProfileBtn.textContent = 'Saving...';
+
+            try {
+                const response = await apiFetch('/api/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) {
+                    throw new Error(await extractErrorMessage(response));
+                }
+                const updated = await response.json();
+                populateForm(updated);
+                setEditMode(false);
+                await initAuthenticatedNav();
+                showStatus('Profile saved to Cloud Datastore.', 'success');
+            } catch (err) {
+                showStatus(`Failed to save profile: ${err.message}`, 'error');
+            } finally {
+                saveProfileBtn.disabled = false;
+                saveProfileBtn.textContent = 'Save Profile';
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initAuthenticatedNav();
+            await loadProfile();
+        });
+    </script>
+</body>
+</html>

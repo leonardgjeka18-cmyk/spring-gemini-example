@@ -6,9 +6,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -36,6 +38,40 @@ public class GlobalExceptionHandler {
 		logger.warn("Bad request: {}", ex.getMessage());
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
 		problem.setTitle("Bad Request");
+		return problem;
+	}
+
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+		logger.warn("Invalid parameter '{}': {}", ex.getName(), ex.getMessage());
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+				HttpStatus.BAD_REQUEST,
+				"Invalid value for parameter '" + ex.getName() + "'.");
+		problem.setTitle("Bad Request");
+		return problem;
+	}
+
+	@ExceptionHandler(InterviewSessionNotFoundException.class)
+	public ProblemDetail handleSessionNotFound(InterviewSessionNotFoundException ex) {
+		logger.warn("Interview session lookup failed: {}", ex.getMessage());
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+		problem.setTitle("Not Found");
+		return problem;
+	}
+
+	@ExceptionHandler(DuplicateUsernameException.class)
+	public ProblemDetail handleDuplicateUsername(DuplicateUsernameException ex) {
+		logger.warn("Registration conflict: {}", ex.getMessage());
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+		problem.setTitle("Username Already Exists");
+		return problem;
+	}
+
+	@ExceptionHandler(AccessDeniedException.class)
+	public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+		logger.warn("Access denied: {}", ex.getMessage());
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "You do not have access to this resource.");
+		problem.setTitle("Forbidden");
 		return problem;
 	}
 

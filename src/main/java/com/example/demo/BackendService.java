@@ -53,29 +53,26 @@ public class BackendService {
 			""";
 
 	private final ChatModel chatModel;
-	private final UserRepository userRepository;
 	private final String modelName;
 	private final Parser markdownParser;
 	private final HtmlRenderer htmlRenderer;
 
-	public BackendService(ChatModel chatModel, UserRepository userRepository) {
-		this(chatModel, userRepository, "gemini-3.8-flash");
+	public BackendService(ChatModel chatModel) {
+		this(chatModel, "gemini-3.8-flash");
+	}
+
+	public BackendService(ChatModel chatModel, UserRepository unusedUserRepository) {
+		this(chatModel, "gemini-3.8-flash");
 	}
 
 	@Autowired
 	public BackendService(
 			ChatModel chatModel,
-			UserRepository userRepository,
 			@Value("${spring.ai.google.genai.chat.options.model:gemini-3.8-flash}") String modelName) {
 		this.chatModel = chatModel;
-		this.userRepository = userRepository;
 		this.modelName = modelName;
 		this.markdownParser = Parser.builder().build();
 		this.htmlRenderer = HtmlRenderer.builder().escapeHtml(true).build();
-	}
-
-	public User saveUser(User user) {
-		return this.userRepository.save(user);
 	}
 
 	/**

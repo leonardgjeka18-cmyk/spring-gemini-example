@@ -1,6 +1,7 @@
 /**
- * Frontend controller for the Personal Travel Agent application.
+ * Frontend controller for the protected Personal Travel Agent application.
  */
+import { apiFetch, extractErrorMessage, initAuthenticatedNav } from '/js/common.js';
 
 const travelForm = document.getElementById('travelForm');
 const destinationInput = document.getElementById('destination');
@@ -102,25 +103,6 @@ function appendMessageToChat(role, content) {
 }
 
 /**
- * Extracts a human-readable error message from a failed fetch Response.
- * @param {Response} response
- * @returns {Promise<string>}
- */
-async function extractErrorMessage(response) {
-    try {
-        const contentType = response.headers.get('content-type') || '';
-        if (contentType.includes('application/problem+json') || contentType.includes('application/json')) {
-            const problem = await response.json();
-            return problem.detail || problem.title || `Status ${response.status}`;
-        }
-        const text = await response.text();
-        return text || `Status ${response.status}`;
-    } catch {
-        return `Status ${response.status}`;
-    }
-}
-
-/**
  * Handles initial travel plan generation form submission.
  */
 travelForm.addEventListener('submit', async (event) => {
@@ -136,7 +118,7 @@ travelForm.addEventListener('submit', async (event) => {
     };
 
     try {
-        const response = await fetch('/ai/plan', {
+        const response = await apiFetch('/ai/plan', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -185,7 +167,7 @@ chatForm.addEventListener('submit', async (event) => {
     setChatLoading(true);
 
     try {
-        const response = await fetch('/ai/chat', {
+        const response = await apiFetch('/ai/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ messages: conversationHistory })
@@ -208,6 +190,10 @@ chatForm.addEventListener('submit', async (event) => {
         setChatLoading(false);
         chatInput.focus();
     }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    initAuthenticatedNav();
 });
 
 /**
